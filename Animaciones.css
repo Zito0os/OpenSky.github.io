@@ -1,0 +1,508 @@
+/* ANIMACIONES */
+/* ANIMACIONES NUBE LLUVIA */
+.nube_azul {
+  width: 40px;
+  height: 40px;
+  position: relative;
+  transform: scale(0.4);
+  transform-origin: top left;
+}
+
+.nube_azul .cuerpo_nube {
+  position: absolute;
+  bottom: 40%;
+  left: 0;
+  width: 100px;
+  height: 60px;
+  background: #0067ce;
+  border-radius: 50px;
+  z-index: 2;
+  box-shadow:
+    25px 0 0 0 #c4ddf6,
+    50px 10px 0 0 #c4ddf6,
+    75px 0 0 0 #c4ddf6;
+}
+
+.nube_azul .cuerpo_nube::before,
+.nube_azul .cuerpo_nube::after {
+  content: "";
+  position: absolute;
+  background: #c4ddf6;
+  border-radius: 50%;
+}
+
+.nube_azul .cuerpo_nube::before {
+  width: 60%;
+  height: 60%;
+  top: -25%;
+  left: 10%;
+}
+
+.nube_azul .cuerpo_nube::after {
+  width: 70%;
+  height: 70%;
+  top: -20%;
+  left: 45%;
+}
+
+@keyframes destello_lluvia {
+  0%, 20%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+}
+
+.nube_azul .lluvia {
+  position: absolute;
+  bottom: -5px;
+  left: 20px;
+  width: 100px;
+  height: 60px;
+  z-index: 1;
+}
+
+.nube_azul .gota {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: #5dade2;
+  border-radius: 50%;
+  animation: caer_gotas 0.6s linear infinite;
+}
+
+.nube_azul .gota.g1 { left: 10px; animation-delay: 0s; }
+.nube_azul .gota.g2 { left: 30px; animation-delay: 0.1s; }
+.nube_azul .gota.g3 { left: 50px; animation-delay: 0.2s; }
+.nube_azul .gota.g4 { left: 70px; animation-delay: 0.3s; }
+.nube_azul .gota.g5 { left: 90px; animation-delay: 0.4s; }
+
+@keyframes caer_gotas {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(50px); opacity: 0; }
+}
+
+/* ANIMACIONES SOL */
+
+.sun_2 {
+  width: 20px;           /* más pequeño */
+  height: 20px;          /* más pequeño */
+  background: radial-gradient(circle at 30% 30%, #ffeb3b, #fbc02d);
+  border-radius: 50%;
+  box-shadow: 0 0 20px 5px rgba(255, 223, 0, 0.6);
+  animation: shine 4s infinite alternate ease-in-out;
+  z-index: 1;
+}
+
+@keyframes shine {
+  0% { box-shadow: 0 0 30px 8px rgba(255, 223, 0, 0.4); }
+  100% { box-shadow: 0 0 60px 15px rgba(255, 223, 0, 0.8); }
+}
+
+/* ANIMACIONES SOL CON NUBES */
+.sol_dorado {
+  position: relative;
+  width: 65px;
+  height: 65px;
+  background: radial-gradient(circle at 30% 30%, #ffeb3b, #fbc02d);
+  border-radius: 50%;
+  box-shadow: 0 0 25px 6px rgba(255, 223, 0, 0.6);
+  animation: brillo_solar 4s infinite alternate ease-in-out;
+  z-index: 1;
+}
+
+/* brillo del sol */
+@keyframes brillo_solar {
+  0% { box-shadow: 0 0 20px 4px rgba(255, 223, 0, 0.4); }
+  100% { box-shadow: 0 0 40px 10px rgba(255, 223, 0, 0.8); }
+}
+
+/* Nube 1 */
+.nube_blanca {
+  position: absolute;
+  bottom: -15px;
+  left: 5px;
+  width: 80px;
+  height: 35px;
+  background: #f5f7fa;
+  border-radius: 40px;
+  box-shadow:
+    15px -7px 0 7px #f5f7fa,
+    40px 0 0 7px #f5f7fa,
+    65px -7px 0 7px #f5f7fa;
+  opacity: 0.9;
+  z-index: 2;
+  animation: mover_nube 6s infinite ease-in-out;
+}
+
+/* Nube 2 */
+.nube_blanca.chica {
+  bottom: -25px;
+  left: 35px;
+  width: 55px;
+  height: 25px;
+  background: #e3e7eb;
+  border-radius: 40px;
+  box-shadow:
+    10px -3px 0 3px #e3e7eb,
+    25px 0 0 3px #e3e7eb;
+  opacity: 0.85;
+  animation: mover_nube_chica 7s infinite ease-in-out;
+}
+
+/* movimiento de nubes */
+@keyframes mover_nube {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+
+@keyframes mover_nube_chica {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-5px); }
+}
+
+
+/* ANIMACIONES GRANIZO */
+.nube_gris {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.nube_gris .cuerpo_nube {
+  position: absolute;
+  bottom: 40%;
+  left: 0;
+  width: 100px;
+  height: 60px;
+  background: #abadaf;
+  border-radius: 50px;
+  z-index: 2;
+  box-shadow:
+    25px 0 0 0 #abadaf,
+    50px 10px 0 0 #abadaf,
+    75px 0 0 0 #abadaf;
+}
+
+.nube_gris .cuerpo_nube::before,
+.nube_gris .cuerpo_nube::after {
+  content: "";
+  position: absolute;
+  background: #abadaf;
+  border-radius: 50%;
+}
+
+.nube_gris .cuerpo_nube::before {
+  width: 60%;
+  height: 60%;
+  top: -25%;
+  left: 10%;
+}
+
+.nube_gris .cuerpo_nube::after {
+  width: 70%;
+  height: 70%;
+  top: -20%;
+  left: 45%;
+}
+
+@keyframes relampago_gris {
+  0%, 20%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+}
+
+.lluvia_gris {
+  position: absolute;
+  bottom: -5px;
+  left: 20px;
+  width: 100px;
+  height: 60px;
+  z-index: 1;
+}
+
+.gota_fria {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: #5dade2;
+  border-radius: 50%;
+  animation: caer_gota_fria 0.6s linear infinite;
+}
+
+.gota_fria.g1 { left: 10px; animation-delay: 0s; }
+.gota_fria.g2 { left: 30px; animation-delay: 0.1s; }
+.gota_fria.g3 { left: 50px; animation-delay: 0.2s; }
+.gota_fria.g4 { left: 70px; animation-delay: 0.3s; }
+.gota_fria.g5 { left: 90px; animation-delay: 0.4s; }
+
+@keyframes caer_gota_fria {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(50px); opacity: 0; }
+}
+
+.granizo_area {
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100px;
+  height: 60px;
+  z-index: 1;
+}
+
+.bola_hielo {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #788994;
+  border-radius: 50%;
+  animation: caer_granizo 0.7s linear infinite;
+}
+
+.bola_hielo.b1 { left: 20px; animation-delay: 0s; }
+.bola_hielo.b2 { left: 50px; animation-delay: 0.15s; }
+.bola_hielo.b3 { left: 80px; animation-delay: 0.3s; }
+
+@keyframes caer_granizo {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  60% { transform: translateY(60px) scale(1.2); }
+  100% { transform: translateY(60px) scale(1); opacity: 0; }
+}
+
+/* ANIMACIONES LLOVIZNA */
+.nube_suave {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.nube_suave .cuerpo_nube {
+  position: absolute;
+  bottom: 40%;
+  left: 0;
+  width: 100px;
+  height: 60px;
+  background: #c4ddf6;
+  border-radius: 50px;
+  z-index: 2;
+  box-shadow:
+    25px 0 0 0 #c4ddf6,
+    50px 10px 0 0 #c4ddf6,
+    75px 0 0 0 #c4ddf6;
+}
+
+.nube_suave .cuerpo_nube::before,
+.nube_suave .cuerpo_nube::after {
+  content: "";
+  position: absolute;
+  background: #c4ddf6;
+  border-radius: 50%;
+}
+
+.nube_suave .cuerpo_nube::before {
+  width: 60%;
+  height: 60%;
+  top: -25%;
+  left: 10%;
+}
+
+.nube_suave .cuerpo_nube::after {
+  width: 70%;
+  height: 70%;
+  top: -20%;
+  left: 45%;
+}
+
+@keyframes destello_suave {
+  0%, 20%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+}
+
+.llovizna_area {
+  position: absolute;
+  bottom: -5px;
+  left: 20px;
+  width: 100px;
+  height: 60px;
+  z-index: 1;
+}
+
+.gota_suave {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: #5dade2;
+  border-radius: 50%;
+  animation: caer_gota_suave 1.7s linear infinite;
+}
+
+.gota_suave.g1 { left: 10px; animation-delay: 0s; }
+.gota_suave.g2 { left: 30px; animation-delay: 0.1s; }
+.gota_suave.g3 { left: 50px; animation-delay: 0.2s; }
+.gota_suave.g4 { left: 70px; animation-delay: 0.3s; }
+.gota_suave.g5 { left: 90px; animation-delay: 0.4s; }
+
+@keyframes caer_gota_suave {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(50px); opacity: 0; }
+}
+
+/* ANIMACIONES NUBES */
+.nube_blanca_sola {
+  position: absolute;
+  bottom: -25px;
+  left: 10px;
+  width: 120px;
+  height: 50px;
+  background: #f5f7fa;
+  border-radius: 50px;
+  box-shadow:
+    20px -10px 0 10px #f5f7fa,
+    50px 0 0 10px #f5f7fa,
+    80px -10px 0 10px #f5f7fa;
+  opacity: 0.9;
+  z-index: 2;
+  animation: mover_nube_sola 6s infinite ease-in-out;
+}
+
+/* Nube 2 */
+.nube_blanca_sola.chica {
+  bottom: -40px;
+  left: 55px;
+  width: 80px;
+  height: 40px;
+  background: #e3e7eb;
+  border-radius: 50px;
+  box-shadow:
+    15px -5px 0 5px #e3e7eb,
+    35px 0 0 5px #e3e7eb;
+  opacity: 0.85;
+  animation: mover_nube_sola_chica 7s infinite ease-in-out;
+}
+
+/* movimiento de nubes */
+@keyframes mover_nube_sola {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(10px); }
+}
+
+@keyframes mover_nube_sola_chica {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-8px); }
+}
+
+/* ANIMACIONES COPO DE NIEVE */
+
+@keyframes fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  animation: fall 10s linear infinite, spin 6s linear infinite;
+  opacity: 0.9;
+}
+
+
+.tormenta .nube_tormenta {
+  position: absolute;
+  bottom: 40%;
+  left: 0;
+  width: 100px;
+  height: 60px;
+  background: #d0d3d6;
+  border-radius: 50px;
+  z-index: 2;
+  box-shadow:
+    25px 0 0 0 #d0d3d6,
+    50px 10px 0 0 #d0d3d6,
+    75px 0 0 0 #d0d3d6;
+}
+
+.tormenta .nube_tormenta::before,
+.tormenta .nube_tormenta::after {
+  content: "";
+  position: absolute;
+  background: #d0d3d6;
+  border-radius: 50%;
+}
+
+.tormenta .nube_tormenta::before {
+  width: 60%;
+  height: 60%;
+  top: -25%;
+  left: 10%;
+}
+
+.tormenta .nube_tormenta::after {
+  width: 70%;
+  height: 70%;
+  top: -20%;
+  left: 45%;
+}
+
+.rayo {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 25px solid #f5d300;
+  bottom: 0;
+  left: 40%;
+  transform: rotate(20deg);
+  animation: destello_rayo 1s infinite;
+  opacity: 0;
+  z-index: 3;
+}
+
+.rayo.segundo {
+  left: 55%;
+  transform: rotate(-15deg);
+  bottom: 5px;
+  animation-delay: 0.5s;
+}
+
+@keyframes destello_rayo {
+  0%, 20%, 100% { opacity: 0; }
+  10% { opacity: 1; }
+}
+
+.lluvia_tormenta {
+  position: absolute;
+  bottom: -5px;
+  left: 20px;
+  width: 100px;
+  height: 60px;
+  z-index: 1;
+}
+
+.gota_tormenta {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: #5dade2;
+  border-radius: 50%;
+  animation: caer_gota_tormenta 0.6s linear infinite;
+}
+
+.gota_tormenta.d1 { left: 10px; animation-delay: 0s; }
+.gota_tormenta.d2 { left: 30px; animation-delay: 0.1s; }
+.gota_tormenta.d3 { left: 50px; animation-delay: 0.2s; }
+.gota_tormenta.d4 { left: 70px; animation-delay: 0.3s; }
+.gota_tormenta.d5 { left: 90px; animation-delay: 0.4s; }
+
+@keyframes caer_gota_tormenta {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(50px); opacity: 0; }
+}

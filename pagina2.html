@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles2.css">
+    <link rel="stylesheet" href="Animaciones.css">
+    <link rel="stylesheet" href="https://unpkg.com/modern-css-reset/dist/reset.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <title>Weather Results</title>
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .leaflet-control-layers {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 4px;
+            padding: 10px;
+        }
+        .leaflet-control-layers label {
+            font-size: 14px;
+            
+        }
+        #google_translate_element {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .map-section {
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body class="sunny">
+    <!-- Sticky Header -->
+    <header class="sticky-header">
+        <div class="header-left">
+            <button class="back-btn" id="back-button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </button>
+            <h1 class="header-title">OpenSky</h1>
+        </div>
+        <div class="header-right">
+            <div class="search-container">
+                <input type="text" class="search-bar" placeholder="Buscar..." id="search-input">
+                <button class="search-btn" id="search-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                </button>
+            </div>
+            <button class="menu-btn" id="menu-button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                </svg>
+            </button>
+            <button class="chat-btn" id="chat-button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Overlay para cerrar el menú -->
+    <div class="menu-overlay" id="menu-overlay"></div>
+
+    <!-- Panel lateral derecho que se despliega -->
+    <div id="side-menu">
+        <h2>Ajustes</h2>
+        <div class="option-group">
+            <div class="temperatura"><p><strong>Unidad de temperatura</strong></p></div>
+            <label class="switch">
+                <input type="checkbox" id="temp-switch">
+                <span class="slider"></span>
+            </label>
+            <span id="temp-label">Celsius</span>
+        </div>
+        <div class="option-group">
+            <p><strong>Idioma</strong></p>
+            <label><input type="radio" name="lang" value="es" checked> Español</label><br>
+            <label><input type="radio" name="lang" value="en"> Inglés</label><br>
+            <label><input type="radio" name="lang" value="pt"> Portugués</label><br>
+            <label><input type="radio" name="lang" value="zh"> Chino</label>
+            <div id="google_translate_element"></div>
+        </div>
+        <div class="option-group">
+            <p><strong>Capa de Mapa</strong></p>
+            <select id="map-layer-selector">
+                <option value="osm">Mapa Estándar</option>
+                <option value="satellite">Satélite</option>
+                <option value="terrain">Terreno</option>
+                <option value="weather">Clima Overlay</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Worldwide Map Section -->
+       
+
+        <div class="weather-main-container">
+            <div class="weather-left">
+                <h2 class="city-name" id="searched-city">Ciudad</h2>
+                <div class="weather-display">
+                    <div class="animation-box">
+                        
+                        <p class="animation-placeholder"></p>
+                    </div>
+                    <div class="temperature-display">
+                        <span class="temperature"></span>
+                        <span class="weather-condition"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Hourly Weather Table -->
+        <div class="hourly-weather">
+            <h3>Pronóstico por Horas</h3>
+            <div class="hours-scroll-container" id="hours-scroll">
+                <div class="hours-table">
+                    <div class="hour-item"><span class="hour">00:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">01:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">02:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">03:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">04:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">05:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">06:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">07:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">08:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">09:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">10:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">11:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">12:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">13:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">14:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">15:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">16:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">17:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">18:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">19:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">20:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">21:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">22:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                    <div class="hour-item"><span class="hour">23:00</span><span class="hour-temp"></span><span class="hour-condition"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <div class="recommendations-section">
+            <h3>Recomendaciones</h3>
+            <div class="recommendations-box">
+                <p id="recommendation-text">Basado en el clima actual, te recomendamos usar ropa ligera y protector solar. Es un día perfecto para actividades al aire libre.</p>
+            </div>
+        </div>
+
+        <!-- Daily Weather Forecast -->
+        <div class="daily-weather">
+            <h3>Pronóstico de la Semana</h3>
+            <div class="days-scroll-container" id="days-scroll">
+                <div class="days-table">
+                    <div class="day-item">
+                        <span class="day">Hoy</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                    <div class="day-item">
+                        <span class="day">Mañana</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                    <div class="day-item">
+                        <span class="day">Miércoles</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                    <div class="day-item">
+                        <span class="day">Jueves</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                    <div class="day-item">
+                        <span class="day">Viernes</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                    <div class="day-item">
+                        <span class="day">Sábado</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                    <div class="day-item">
+                        <span class="day">Domingo</span>
+                        <span class="day-temp"></span>
+                        <span class="day-condition"></span>
+                        <span class="day-high-low"><br></span>
+                    </div>
+                </div>
+            </div><!-- Weather Details -->
+            <br>
+        <h3>Estadisticas</h3>
+        <div class="weather-details">
+            <div class="detail-item">
+                <span class="detail-label">Condición:</span>
+                <span class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Sensación Térmica:</span>
+                <span class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Humedad:</span>
+                <span class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Viento:</span>
+                <span class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Latitud:</span>
+                <span class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Longitud:</span>
+                <span class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Fecha:</span>
+                <span class="detail-value" id="current-date">Cargando...</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Hora:</span>
+                <span class="detail-value" id="current-time">Cargando...</span>
+            </div>
+        </div>
+        <br>
+        <h3>Mapa Mundial del Clima</h3>
+         <div class="map-section">
+            
+            <div id="map"></div>
+        </div>
+        </div>
+        
+    </main>
+
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="pagina2.js"></script>
+</body>
+</html>

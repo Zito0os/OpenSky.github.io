@@ -1,0 +1,18 @@
+{
+  "name": "will-it-rain-on-my-parade",
+  "version": "1.0.0",
+  "description": "This project is a small static site with a chat UI that can consult OpenWeather and (optionally) a Google Generative API (Gemini-like) backend to recommend whether you should go out for an activity on a given day.",
+  "main": "chatbot.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "express": "^5.1.0",
+    "node-fetch": "^3.3.2"
+  }
+}

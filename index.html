@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Will It Rain On My Parade?</title>
+  <link rel="stylesheet" href="https://unpkg.com/modern-css-reset/dist/reset.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    #map {
+      height: 400px;
+      width: 100%;
+      max-width: 800px;
+      margin: 20px auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="rainy">
+  <!-- Top Header Sticky -->
+  <div class="top-header">
+    <button class="menu-btn" id="menu-button">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+      </svg>
+    </button>
+    <h1 class="header-title">OpenSky</h1>
+    <button class="chat-btn" id="chat-button">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="main-content">
+    <div class="weather">
+      <div class="sun"></div>
+      <div class="cloud"></div>
+      <div class="rain"></div>
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-container">
+      <input class="bar" type="text" placeholder="Search for a city..." id="search-input">
+      <button class="search-btn" id="search-button">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 
+          16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 
+          5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 
+          4.99L20.49 19l-4.99-5zm-6 
+          0C7.01 14 5 11.99 5 9.5S7.01 5 
+          9.5 5 14 7.01 14 9.5 11.99 14 
+          9.5 14z"/>
+        </svg>
+      </button>
+
+      <!-- Recomendaciones -->
+      <div class="suggestions">
+        <div class="suggestion-item" data-city="New York">New York</div>
+        <div class="suggestion-item" data-city="London">London</div>
+        <div class="suggestion-item" data-city="Tokyo">Tokyo</div>
+        <div class="suggestion-item" data-city="Paris">Paris</div>
+        <div class="suggestion-item" data-city="Sydney">Sydney</div>
+        <div class="suggestion-item" data-city="Mexico City">Mexico City</div>
+        <div class="suggestion-item" data-city="Madrid">Madrid</div>
+        <div class="suggestion-item" data-city="Berlin">Berlin</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel lateral -->
+  <div id="side-menu">
+    <h2>Ajustes</h2>
+    <div class="option-group">
+      <div class="temperatura"><p><strong>Unidad de temperatura</strong></p></div>
+      <label class="switch">
+        <input type="checkbox" id="unitToggle">
+        <span class="slider"></span>
+      </label>
+      <span id="temp-label">Celsius</span>
+    </div>
+    <div class="option-group">
+      <p><strong>Idioma</strong></p>
+      <label><input type="radio" name="lang" value="es" checked> Español</label><br>
+      <label><input type="radio" name="lang" value="en"> Inglés</label><br>
+      <label><input type="radio" name="lang" value="pt"> Portugués</label><br>
+      <label><input type="radio" name="lang" value="zh"> Chino</label>
+    </div>
+  </div>
+
+  <h2>Mapa Satelital - NASA Worldview</h2>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const API_KEY = "f8271a2242533d5f7cf924e0b32cfc3e";
+    const REVERSE_URL = "https://api.openweathermap.org/geo/1.0/reverse";
+
+    const searchBar = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-button');
+    const sideMenu = document.getElementById('side-menu');
+    const suggestions = document.querySelector('.suggestions');
+    const suggestionItems = document.querySelectorAll('.suggestion-item');
+    const menuBtn = document.getElementById('menu-button');
+    const chatBtn = document.getElementById('chat-button');
+    const tempSwitch = document.getElementById('unitToggle');
+    const tempLabel = document.getElementById('temp-label');
+
+    // Inicializar mapa con capa NASA + OpenStreetMap
+    const map = L.map('map').setView([20, 0], 2);
+    const today = new Date(); today.setDate(today.getDate() - 1);
+    const dateStr = today.toISOString().split("T")[0];
+
+    L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA-20_CorrectedReflectance_TrueColor/default/${dateStr}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`, {
+      maxZoom: 9, attribution: 'NASA Worldview'
+    }).addTo(map);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap', opacity: 0.6
+    }).addTo(map);
+
+    let currentMarker = null;
+    function addMarker(lat, lon, label) {
+      if (currentMarker) {
+        currentMarker.setLatLng([lat, lon]).bindPopup(label).openPopup();
+      } else {
+        currentMarker = L.marker([lat, lon]).addTo(map);
+        currentMarker.bindPopup(label).openPopup();
+      }
+    }
+
+    // Reverse geocoding para ciudad/municipio
+    async function reverseGeocode(lat, lon) {
+      const res = await fetch(`${REVERSE_URL}?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`);
+      const data = await res.json();
+      if (data.length) {
+        let ciudad = data[0].local_names?.es || data[0].name;
+        let estado = data[0].state || "";
+        let pais = data[0].country || "";
+        return {
+          display: [ciudad, estado, pais].filter(Boolean).join(", "),
+          ciudad: ciudad
+        };
+      }
+      return null;
+    }
+
+    // Evento click en mapa → muestra marcador y rellena input con la ciudad
+    map.on('click', async (e) => {
+      const { lat, lng } = e.latlng;
+      const info = await reverseGeocode(lat, lng);
+      const coords = `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`;
+
+      if (info) {
+        addMarker(lat, lng, `${info.display} (${coords})`);
+        searchBar.value = info.ciudad; // ⚡ ciudad al input
+      } else {
+        addMarker(lat, lng, `Ubicación ${coords}`);
+        searchBar.value = coords;
+      }
+    });
+
+    // Chat redirección
+    chatBtn.addEventListener('click', () => {
+      window.location.href = 'chatbot.html';
+    });
+
+    // Botón de búsqueda
+    searchBtn.addEventListener('click', () => {
+      const city = searchBar.value;
+      if (city) {
+        window.location.href = `pagina2.html?city=${encodeURIComponent(city)}`;
+      } else {
+        alert('Por favor ingresa una ciudad');
+      }
+    });
+
+    // Permitir Enter
+    searchBar.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') searchBtn.click();
+    });
+
+    // Menú lateral
+    menuBtn.addEventListener('click', () => {
+      sideMenu.classList.toggle('open');
+    });
+
+    // Cambiar unidad de temperatura
+    tempSwitch.addEventListener('change', () => {
+      tempLabel.textContent = tempSwitch.checked ? 'Fahrenheit' : 'Celsius';
+    });
+
+    // Recomendaciones
+    searchBar.addEventListener('focus', () => {
+      suggestions.style.display = 'block';
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchBar.contains(e.target) && !suggestions.contains(e.target)) {
+        suggestions.style.display = 'none';
+      }
+    });
+
+    suggestionItems.forEach(item => {
+      item.addEventListener('click', function() {
+        searchBar.value = this.getAttribute('data-city');
+        suggestions.style.display = 'none';
+      });
+    });
+  </script>
+</body>
+</html>
